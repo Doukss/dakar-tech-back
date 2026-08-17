@@ -75,6 +75,26 @@ public class UserService {
     }
 
     @Transactional
+    public User register(String username, String password, String fullName) {
+        if (userRepository.findByUsername(username).isPresent()) {
+            throw new IllegalArgumentException("Ce nom d'utilisateur est déjà pris.");
+        }
+
+        // Générer un numéro de compte unique
+        String accountNumber;
+        do {
+            int randomNum = (int) (Math.random() * 90000) + 10000;
+            accountNumber = "DK-" + randomNum;
+        } while (userRepository.findByAccountNumber(accountNumber).isPresent());
+
+        User user = new User(username, password, fullName, accountNumber, Role.CLIENT);
+        // Offre de bienvenue de 10 000 F CFA
+        user.setBalance(10000.0);
+
+        return userRepository.save(user);
+    }
+
+    @Transactional
     public User save(User user) {
         return userRepository.save(user);
     }

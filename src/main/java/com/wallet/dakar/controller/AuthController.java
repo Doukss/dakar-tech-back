@@ -38,4 +38,24 @@ public class AuthController {
             return ResponseEntity.internalServerError().body(Map.of("message", "Une erreur interne est survenue."));
         }
     }
+
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@RequestBody Map<String, String> request) {
+        String username = request.get("username");
+        String password = request.get("password");
+        String fullName = request.get("fullName");
+
+        if (username == null || password == null || fullName == null) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Tous les champs (nom complet, utilisateur et mot de passe) sont requis."));
+        }
+
+        try {
+            User user = userService.register(username.trim(), password, fullName.trim());
+            return ResponseEntity.ok(user);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body(Map.of("message", "Erreur lors de la création du compte."));
+        }
+    }
 }
